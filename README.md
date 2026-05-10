@@ -11,7 +11,9 @@ Run `/wrapup`, then `/clear`, then your next prompt — the handoff from the pre
 ## How it works
 
 1. `/wrapup` — Claude writes a session summary to `~/.claude/session-handoff.md`.
-2. `/clear` and send your first message — the `UserPromptSubmit` hook reads the handoff, injects it as `additionalContext`, then deletes the file.
+2. `/clear` (or start a new session) — the `SessionStart` hook reads the handoff, injects it as `additionalContext` for the new session, then deletes the file.
+
+The hook runs on `SessionStart` (not `UserPromptSubmit`), so prompts you send between `/wrapup` and `/clear` can't accidentally consume the handoff.
 
 Steer the summary with arguments:
 
@@ -34,7 +36,7 @@ Register the hook in `~/.claude/settings.json`:
 ```json
 {
   "hooks": {
-    "UserPromptSubmit": [
+    "SessionStart": [
       {
         "matcher": "",
         "hooks": [
@@ -49,7 +51,9 @@ Register the hook in `~/.claude/settings.json`:
 }
 ```
 
-If you already have other `UserPromptSubmit` hooks, add this one to the existing array rather than replacing it.
+If you already have other `SessionStart` hooks, add this one to the existing array rather than replacing it.
+
+The script uses `jq` to safely escape the handoff content into JSON, so make sure `jq` is installed (it ships by default on most systems).
 
 ## Files
 
